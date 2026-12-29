@@ -157,7 +157,7 @@
       if (match[1] !== undefined) {
         const src = projectAssetUrl(project, match[2]);
         if (src) {
-          const image = element('img', 'project-image pixelated');
+          const image = element('img', 'project-image');
           image.src = src;
           image.alt = match[1];
           image.loading = 'lazy';
@@ -172,6 +172,12 @@
           link.href = href;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
+          if (/^view on github$/i.test(match[3].trim()) && new URL(href).hostname.toLowerCase() === 'github.com') {
+            const icon = element('img', 'repo-link-icon');
+            icon.src = assetUrl('assets/icons/github.png');
+            icon.alt = '';
+            link.append(icon);
+          }
           appendInline(link, match[3], project);
           link.append(document.createTextNode(' ↗'));
           container.append(link);
@@ -194,7 +200,7 @@
     const src = projectAssetUrl(project, path);
     if (!src) return undefined;
     const figure = element('figure', 'project-figure');
-    const image = element('img', 'project-image pixelated');
+    const image = element('img', 'project-image');
     image.src = src;
     image.alt = alt;
     image.loading = 'lazy';
@@ -208,8 +214,7 @@
     const lines = project.markdown.replace(/\r\n?/g, '\n').split('\n');
     const heading = /^(#{1,3})\s+(.+?)\s*$/;
     const image = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
-    const unordered = /^[-*]\s+(.+)$/;
-    const ordered = /^\d+\.\s+(.+)$/;
+    const listItemPattern = /^([ \t]*)([-*]|\d+\.)[ \t]+(.+)$/;
     let index = 0;
 
     while (index < lines.length) {
@@ -232,22 +237,35 @@
       } else if (/^---+\s*$/.test(line)) {
         documentBody.append(element('hr'));
         index += 1;
-      } else if (unordered.test(line) || ordered.test(line)) {
-        const isOrdered = ordered.test(line);
-        const list = element(isOrdered ? 'ol' : 'ul');
-        const matcher = isOrdered ? ordered : unordered;
+      } else if (listItemPattern.test(line)) {
+        const stack = [];
         while (index < lines.length) {
-          const itemMatch = lines[index].match(matcher);
+          const itemMatch = lines[index].match(listItemPattern);
           if (!itemMatch) break;
+          const indent = [...itemMatch[1]].reduce((column, char) => char === '\t' ? column + 4 - column % 4 : column + 1, 0);
+          const tag = /\d/.test(itemMatch[2][0]) ? 'ol' : 'ul';
+          while (stack.length && indent < stack[stack.length - 1].indent) stack.pop();
+          let current = stack[stack.length - 1];
+          if (current && indent === current.indent && current.tag !== tag) {
+            stack.pop();
+            current = stack[stack.length - 1];
+          }
+          if (!current || indent > current.indent) {
+            const list = element(tag);
+            if (current) current.item.append(list);
+            else documentBody.append(list);
+            current = { indent, tag, list, item: null };
+            stack.push(current);
+          }
           const listItem = element('li');
-          appendInline(listItem, itemMatch[1], project);
-          list.append(listItem);
+          appendInline(listItem, itemMatch[3], project);
+          current.list.append(listItem);
+          current.item = listItem;
           index += 1;
         }
-        documentBody.append(list);
       } else {
         const paragraph = [];
-        while (index < lines.length && lines[index].trim() && !heading.test(lines[index]) && !image.test(lines[index]) && !unordered.test(lines[index]) && !ordered.test(lines[index]) && !/^---+\s*$/.test(lines[index])) {
+        while (index < lines.length && lines[index].trim() && !heading.test(lines[index]) && !image.test(lines[index]) && !listItemPattern.test(lines[index]) && !/^---+\s*$/.test(lines[index])) {
           paragraph.push(lines[index].trim());
           index += 1;
         }
@@ -728,10 +746,10 @@
   }
 
   function moveWindow(win, left, top) {
-    const maxLeft = Math.max(0, desktop.clientWidth - win.offsetWidth - 3);
-    const maxTop = Math.max(0, desktop.clientHeight - win.offsetHeight - 3);
-    win.style.left = Math.max(0, Math.min(left, maxLeft)) + 'px';
-    win.style.top = Math.max(0, Math.min(top, maxTop)) + 'px';
+    const maxLeft = Math.max(0, Math.floor((desktop.clientWidth - win.offsetWidth - 3) / 2) * 2);
+    const maxTop = Math.max(0, Math.floor((desktop.clientHeight - win.offsetHeight - 3) / 2) * 2);
+    win.style.left = Math.max(0, Math.min(Math.round(left / 2) * 2, maxLeft)) + 'px';
+    win.style.top = Math.max(0, Math.min(Math.round(top / 2) * 2, maxTop)) + 'px';
   }
 
   function openWindow(id, focus = true) {

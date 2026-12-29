@@ -7,7 +7,7 @@ Read this first. This is the durable operating guide for agents working on the p
 - Dependency-free static site in `site/`; no package manager, framework, build step, or automated test suite.
 - Classic monochrome Macintosh desktop UI. It boots on a visitor's first load in a browser session, then restores open windows, positions, sizes, view mode, and photo state from `sessionStorage`.
 - Desktop and menu items expose Projects, Welcome/About, Resume, GitHub, LinkedIn, Media, Instagram, Spotify, and a Note Print receipt-note composer. Special → Send a Note… opens the same composer.
-- Current content is one Markdown-defined Air Quality Monitor project, six generated photo albums (51 images), and two native-video-player windows (`Monadnock.mp4` and `Dandelion.mp4`).
+- Current content is five Markdown-defined projects (the E-Paper Calendar has a title only), six generated photo albums (51 images), and two native-video-player windows (`Monadnock.mp4` and `Dandelion.mp4`).
 - Mouse users select with one click and open with two; touch and keyboard activation open with one action.
 - At widths up to 700 px, windows use the compact/mobile layout and only the active window is normally visible.
 - Hosting target is Byet at `http://caleblightfoot.byethost13.com`; deployment copies `site/` to `/htdocs`.
@@ -41,7 +41,7 @@ Script load order matters: `photo-albums.js` and `projects.js` define their mani
 
 ### Text, links, videos, and projects
 
-Project folders are data-driven. Create one immediate folder under `site/assets/Projects/`, put exactly one `.md` file in it, and use its first level-one heading (`# Title`) as the visitor-facing project name. Any supporting images belong in that same folder and use relative Markdown image paths, such as `![Display](display.png)`. Run `python3 tools/generate_projects.py` and commit the regenerated `site/projects.js`; the project folder/window definitions are created automatically. The supported Markdown subset is headings, paragraphs, bold, italic, inline code, ordered/unordered lists, links, images, and horizontal rules; raw HTML is not rendered.
+Project folders are data-driven. Create one immediate folder under `site/assets/Projects/`, put exactly one `.md` file in it, and use its first level-one heading (`# Title`) as the visitor-facing project name. Any supporting images belong in that same folder and use relative Markdown image paths, such as `![Display](display.png)`. Run `python3 tools/generate_projects.py` and commit the regenerated `site/projects.js`; the project folder/window definitions are created automatically. The supported Markdown subset is headings, paragraphs, bold, italic, inline code, ordered/unordered lists (nested with tabs or spaces), links, images, and horizontal rules; raw HTML is not rendered.
 
 For a video, add the web-compatible file under `site/assets/` and add `{ id, name, src }` to `videos`. Video window definitions are automatic. Replace `site/assets/resume.pdf` in place to update the resume.
 
@@ -58,6 +58,8 @@ Adding a new top-level desktop item or a new content type is not data-only: upda
 ### UI behavior and saved state
 
 Window content is implemented by `render*` functions and registered with `define(...)` in `site/desktop.js`. Desktop/session persistence uses the key `macintosh-portfolio-desktop-v1` in both `site/index.html` and `site/desktop.js`. Keep those references synchronized. Bump the key/version deliberately if a state-schema change must invalidate old saved state. Clear that session key while testing the startup sequence.
+
+Window positions are clamped and snapped to even CSS pixels by `moveWindow` to match the desktop's 2×2 pattern. Project images retain their original colors; links labeled `View on GitHub` to github.com receive the bitmap GitHub icon automatically, displayed at 16×16 pixels beside the text.
 
 Preserve keyboard operation, coarse-pointer behavior, focus handling, window bounds, and the mobile rules when changing interactions. Test both sides of the 700 px breakpoint.
 

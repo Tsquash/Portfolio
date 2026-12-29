@@ -309,6 +309,7 @@ img { display: block; max-width: 100%; }
 .document h4 { font-size: 15px; margin: 0 0 5px; }
 .document section { border-top: 1px dotted var(--ink); padding-top: 12px; margin-top: 14px; }
 .project-document ul, .project-document ol { margin: 0 0 14px; padding-left: 24px; }
+.project-document li > ul, .project-document li > ol { margin-bottom: 0; }
 .project-document li { margin: 0 0 4px; }
 .project-document code { padding: 1px 3px; border: 1px solid var(--ink); font: 12px/1.2 var(--type); }
 .project-document hr { border: 0; border-top: 1px dotted var(--ink); margin: 18px 0; }
@@ -316,6 +317,7 @@ img { display: block; max-width: 100%; }
 .project-image { display: block; max-width: min(100%, 640px); height: auto; border: 1px solid var(--ink); }
 .project-figure figcaption { margin-top: 5px; font-size: 12px; }
 .repo-link { font: 700 13px/1.35 var(--type); text-underline-offset: 3px; }
+.repo-link-icon { display: inline-block; width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; image-rendering: pixelated; }
 .tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 0; margin: 15px 0 0; }
 .tag-list li { border: 1px solid var(--ink); padding: 3px 6px; font-size: 12px; }
 .skill-list { margin: 0; }
